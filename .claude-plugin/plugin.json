@@ -1,0 +1,10 @@
+{
+  "name": "code-wrapped",
+  "version": "1.0.0",
+  "description": "Your year in Claude Code, Wrapped style: a swipeable story deck built from your local transcripts, with your top model, the receipts at API prices, your peak hour and a Claude personality.",
+  "author": { "name": "Hkaicer" },
+  "homepage": "https://github.com/Hkaicer/code-wrapped",
+  "repository": "https://github.com/Hkaicer/code-wrapped",
+  "license": "MIT",
+  "keywords": ["wrapped", "year-in-review", "usage", "stats", "claude-code"]
+}

@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+wrapped-stats.json
+claude-wrapped.html

@@ -1,0 +1,13 @@
+{
+  "name": "hkaicer",
+  "description": "Claude Wrapped: your year in Claude Code.",
+  "owner": { "name": "Hkaicer" },
+  "plugins": [
+    {
+      "name": "code-wrapped",
+      "source": "./",
+      "description": "Your year in Claude Code, Wrapped style: a swipeable story deck built from your local transcripts.",
+      "version": "1.0.0"
+    }
+  ]
+}

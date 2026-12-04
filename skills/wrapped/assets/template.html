@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Claude Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a loud, personal year-end story, one fact per card
+   IDEA a stack of screen-printed gig posters, plus one till receipt for the bill
+   PICTURE each card's own drawing: calendar heat grid, model bars, 24h clock, receipt, word stack
+   COLOUR one flat poster field per card: tomato, cobalt, sun, pink, ink, with paper white for the receipt
+   TYPE Archivo condensed black for the huge figures + Archivo for text; Plex Mono only on the receipt
+   LAYOUT full-bleed slides in a sideways snap scroller, shown in a phone-shaped screen on black; full screen on a real phone */
+:root{color-scheme:light;--ink:#111014;--paper:#fffdf6;--tomato:#ff5a36;--cobalt:#2b3bff;--sun:#ffd23f;--pink:#ff9ecb;--night:#141318}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#000;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden;display:grid;place-items:center}
+.phone{--w:min(calc(100vw - 32px),calc((100svh - 32px)*393/852),430px);position:relative;width:var(--w);aspect-ratio:393/852;border-radius:calc(var(--w)*.14);overflow:hidden;background:var(--night);container-type:size;isolation:isolate}
+@media(max-width:500px){.phone{--w:100vw;height:100svh;aspect-ratio:auto;border-radius:0}}
+.deck{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;height:100%;scroll-snap-align:start;overflow-y:auto;overflow-x:hidden;display:flex;justify-content:center;padding:64px max(5cqw,16px) 100px}
+.s{scrollbar-width:none}
+.s::-webkit-scrollbar{display:none}
+.col{width:100%;max-width:520px;margin:auto 0;display:flex;flex-direction:column;gap:18px}
+.k{font-weight:700;font-size:17px;margin:0}
+h1,h2{font-stretch:68%;font-weight:900;line-height:.95;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(54px,15cqw,104px)}
+h2{font-size:clamp(40px,10cqw,64px)}
+.big{font-stretch:62%;font-weight:900;font-size:clamp(84px,26cqw,168px);line-height:.85;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.p{font-size:17px;margin:0;max-width:34em}
+.w{color:#fff}
+.tomato{background:var(--tomato)}.cobalt{background:var(--cobalt)}.sun{background:var(--sun)}.pink{background:var(--pink)}.ink{background:var(--night)}.paper{background:#e9e4d6}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:14px}
+.stat b{display:block;font-stretch:66%;font-weight:900;font-size:clamp(34px,9cqw,46px);line-height:1;white-space:nowrap}
+.stat span{font-size:14px;font-weight:600}
+.bars{position:absolute;top:0;left:0;right:0;display:flex;gap:4px;padding:14px max(5cqw,16px) 0;z-index:5;pointer-events:none}
+.bars i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+.bars i b{display:block;height:100%;width:0;background:#fff}
+.bars i.on b{width:100%}
+.nav{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;z-index:5;padding:6px;border-radius:32px;background:rgba(17,16,20,.78);backdrop-filter:blur(6px)}
+.nav button{font:700 16px Archivo,sans-serif;min-width:52px;height:48px;padding:0 18px;border-radius:24px;border:0;background:#fff;color:var(--ink);cursor:pointer}
+.nav button:hover:not(:disabled){background:var(--sun)}
+.nav button:focus-visible,.copy:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px var(--ink)}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav .n{display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;color:#fff;min-width:64px}
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px}
+.cal i{aspect-ratio:1;border-radius:3px;background:rgba(255,255,255,.12)}
+.cal i.x{background:transparent}
+.months{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#fff;opacity:.85}
+.mb{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-weight:700}
+.mb .t{height:30px;background:rgba(17,16,20,.12);border-radius:4px;overflow:hidden}
+.mb .t i{display:block;height:100%;background:var(--ink);border-radius:4px}
+.mb .v{text-align:right;font-variant-numeric:tabular-nums}
+.clock{display:flex;align-items:flex-end;gap:3px;height:170px;border-bottom:2px solid #fff}
+.clock i{flex:1;background:rgba(255,255,255,.3);border-radius:3px 3px 0 0}
+.clock i.hot{background:var(--tomato)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.rc{background:var(--paper);font:14px/1.55 "IBM Plex Mono",ui-monospace,monospace;padding:26px 22px 30px;position:relative;box-shadow:0 18px 30px -18px rgba(0,0,0,.45);transform:rotate(-1deg)}
+.rc::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(-45deg,transparent 7px,var(--paper) 0) 0 0/14px 10px,linear-gradient(45deg,transparent 7px,var(--paper) 0) 0 0/14px 10px}
+.rc h3{font:600 17px "IBM Plex Mono",monospace;text-align:center;margin:0 0 4px}
+.rc .c{text-align:center;margin:0}
+.rc hr{border:0;border-top:2px dashed #999;margin:12px 0}
+.ln{display:flex;justify-content:space-between;gap:12px}
+.ln span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ln.sub{color:#555;font-size:13px;padding-left:1.5em}
+.ln.tot{font-weight:600;font-size:19px}
+.bc{height:44px;margin-top:14px;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 7px,transparent 7px 9px,#111 9px 10px,transparent 10px 14px)}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:baseline}
+.tl .nm{font-stretch:75%;font-weight:800;font-size:clamp(22px,6cqw,30px);line-height:1.1}
+.tl .ct{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.tl .bar{grid-column:1/-1;height:6px;background:rgba(255,255,255,.18);border-radius:3px;margin-bottom:8px}
+.tl .bar i{display:block;height:100%;background:#fff;border-radius:3px}
+.pj{list-style:none;margin:0;padding:0;counter-reset:p}
+.pj li{display:flex;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding:8px 0}
+.pj li:last-child{border-bottom:2px solid var(--ink)}
+.pj li::before{counter-increment:p;content:counter(p);font-weight:900;font-size:22px;width:1.1em}
+.pj .nm{flex:1;font-stretch:72%;font-weight:900;font-size:clamp(26px,7.5cqw,40px);line-height:1;overflow-wrap:anywhere}
+.pj .ct{font-weight:700;white-space:nowrap}
+.words{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;line-height:1}
+.words span{font-stretch:70%;font-weight:900;color:#fff}
+.words span.lo{opacity:.55}
+.chips{display:grid;gap:10px}
+.chip{border:2px solid #fff;border-radius:14px;padding:12px 14px;color:#fff}
+.chip b{display:block;font-size:19px}
+.chip span{font-size:15px;opacity:.85}
+.copy{font:700 16px Archivo,sans-serif;height:48px;padding:0 22px;border-radius:24px;border:0;background:#fff;color:var(--ink);cursor:pointer;align-self:flex-start}
+.fine{font-size:13px;opacity:.8;margin:0}
+@container (max-height:640px){.big{font-size:clamp(64px,18cqw,110px)}.clock{height:110px}}
+@media(prefers-reduced-motion:no-preference){.s.in .col>*{animation:up .5s cubic-bezier(.2,.7,.2,1) both}.s.in .col>*:nth-child(2){animation-delay:.06s}.s.in .col>*:nth-child(3){animation-delay:.12s}.s.in .col>*:nth-child(4){animation-delay:.18s}.s.in .col>*:nth-child(n+5){animation-delay:.24s}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="bars" id="bars"></div>
+<main class="deck" id="deck">
+<section class="s tomato" aria-label="Intro"><div class="col">
+ <p class="k" id="range"></p>
+ <h1>Your year in Claude Code, wrapped.</h1>
+ <p class="p" id="introNote"></p>
+ <div class="row" id="introStats"></div>
+</div></section>
+<section class="s cobalt w" aria-label="Calendar"><div class="col">
+ <p class="k">You showed up</p>
+ <div class="big" id="daysBig"></div>
+ <h2 id="daysOf"></h2>
+ <div><div class="cal" id="cal"></div><div class="months" id="months"></div></div>
+ <p class="p" id="calNote"></p>
+</div></section>
+<section class="s sun" aria-label="Top model"><div class="col">
+ <p class="k">Your top model</p>
+ <h1 id="topModel"></h1>
+ <p class="p" id="modelNote"></p>
+ <div id="models" style="display:grid;gap:10px"></div>
+ <p class="fine" id="modelFine"></p>
+</div></section>
+<section class="s pink" aria-label="Tokens"><div class="col">
+ <p class="k">Tokens through the pipe</p>
+ <div class="big" id="tokBig"></div>
+ <p class="p" id="tokNote"></p>
+ <div class="row" id="tokRow"></div>
+</div></section>
+<section class="s paper" aria-label="The receipts"><div class="col">
+ <p class="k">The receipts</p>
+ <div class="rc" id="receipt"></div>
+ <p class="fine" id="rcNote"></p>
+</div></section>
+<section class="s ink w" aria-label="Hours"><div class="col">
+ <p class="k">Your loudest hour</p>
+ <div class="big" id="peakBig"></div>
+ <p class="p" id="hourNote"></p>
+ <div><div class="clock" id="clock"></div><div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div>
+</div></section>
+<section class="s cobalt w" aria-label="Tools"><div class="col">
+ <p class="k">Claude did the typing</p>
+ <div class="big" id="toolBig"></div>
+ <h2>tool calls.</h2>
+ <div class="tl" id="tools"></div>
+ <p class="p" id="toolNote"></p>
+</div></section>
+<section class="s sun" aria-label="Projects"><div class="col">
+ <p class="k">Where you spent it</p>
+ <h2>Your top projects</h2>
+ <ul class="pj" id="projects"></ul>
+ <p class="fine">Counted by the prompts you typed in each folder.</p>
+</div></section>
+<section class="s tomato" aria-label="Words"><div class="col">
+ <p class="k">What you kept saying</p>
+ <h2 class="w" id="topicHead"></h2>
+ <p class="p" id="topicNote"></p>
+ <div class="words" id="words"></div>
+</div></section>
+<section class="s pink" aria-label="Manners"><div class="col">
+ <p class="k">Manners check</p>
+ <div class="row" id="manners"></div>
+ <p class="p" id="mannersNote"></p>
+</div></section>
+<section class="s ink" aria-label="Personality"><div class="col">
+ <p class="k w">Your Claude personality</p>
+ <h1 class="w" id="pName"></h1>
+ <p class="p w" id="pBlurb"></p>
+ <div class="chips" id="chips"></div>
+</div></section>
+<section class="s cobalt w" aria-label="Summary"><div class="col">
+ <p class="k" id="sumK"></p>
+ <h2 id="sumName"></h2>
+ <div class="row" id="sum"></div>
+ <button class="copy" id="copy" type="button">Copy my Wrapped</button>
+ <p class="fine" id="copied" aria-live="polite">Costs are list API prices applied to the token counts in your logs. They are an estimate, not a bill. Claude Wrapped is an unofficial fan project, not affiliated with Anthropic or Spotify.</p>
+</div></section>
+</main>
+<nav class="nav" aria-label="Slides">
+ <button id="prev" type="button" aria-label="Previous card">←</button>
+ <span class="n" id="cnt"></span>
+ <button id="next" type="button" aria-label="Next card">→</button>
+</nav>
+</div>
+<script>
+{
+const D=/*__WRAPPED_DATA__*/null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const money=n=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const round$=n=>"$"+fmt(n);
+const short=n=>n>=1e9?(n/1e9).toFixed(1)+"B":n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(0)+"K":String(n);
+const day=s=>new Date(s+"T12:00");
+const dm=s=>day(s).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const stat=(b,s)=>`<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`;
+const set=(id,t)=>{$(id).textContent=t};
+const plural=(n,w)=>`${fmt(n)} ${w}${n===1?"":"s"}`;
+
+document.title=`My Claude Wrapped ${D.year}`;
+const calls=D.models.reduce((a,m)=>a+m.calls,0);
+const priced=D.models.filter(m=>m.p);
+const tot={out:0,cr:0,cw:0,inp:0,cost:0};
+D.models.forEach(m=>{tot.inp+=m.inp;tot.out+=m.out;tot.cr+=m.cr;tot.cw+=m.cw;tot.cost+=m.cost});
+const allTok=tot.inp+tot.out+tot.cr+tot.cw;
+const saved=priced.reduce((a,m)=>a+m.cr*(m.p[0]-m.p[2])/1e6,0);
+const top=D.models[0];
+const topPct=Math.round(top.calls/calls*100);
+
+set("range",`Claude Code · ${dm(D.first)} – ${dm(D.last)} ${D.year}`);
+set("introNote",`Every number on these cards comes from the transcripts Claude Code keeps on this machine: ${plural(D.sessions,"session")} and ${(D.logBytes/1e9>=1?(D.logBytes/1e9).toFixed(1)+" GB":Math.round(D.logBytes/1e6)+" MB")} of logs, read on ${day(D.generated).toLocaleDateString("en-GB",{day:"numeric",month:"long"})}. Swipe, or use the arrow keys.`);
+$("introStats").innerHTML=stat(fmt(D.prompts),"prompts typed")+stat(fmt(D.sessions),"sessions")+stat(Math.round(D.activeHours)+" h","hands-on time");
+
+// calendar
+{
+ set("daysBig",fmt(D.activeDays));set("daysOf",`days out of ${fmt(D.spanDays)}.`);
+ const f=day(D.first),l=day(D.last),start=new Date(f),end=new Date(l);
+ start.setDate(start.getDate()-((start.getDay()+6)%7));end.setDate(end.getDate()+(7-end.getDay())%7);
+ const max=Math.max(...Object.values(D.days));
+ let html="",months=[],lastM=-1;
+ for(const d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
+  const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const v=D.days[key]||0,out=d<f&&key!==D.first||d>l&&key!==D.last;
+  if(d.getDay()===1&&d.getMonth()!==lastM){months.push(d.toLocaleString("en-US",{month:"short"}));lastM=d.getMonth()}
+  const a=v?.25+.75*Math.sqrt(v/max):0;
+  html+=`<i class="${out?"x":""}" title="${key}: ${v} prompts"${v?` style="background:rgba(255,255,255,${a.toFixed(2)})"`:""}></i>`;
+ }
+ $("cal").innerHTML=html;
+ $("months").innerHTML=months.map(m=>`<span>${esc(m)}</span>`).join("");
+ set("calNote",`Longest streak: ${plural(D.streak,"day")} in a row, ${dm(D.streakStart)} to ${dm(D.streakEnd)}. Your biggest day was ${day(D.busiest[0]).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}, with ${plural(D.busiest[1],"prompt")}. ${D.busiestWeekday}s were your busiest weekday.`);
+}
+
+// models
+{
+ set("topModel",top.n);
+ const others=D.models.length>1?` You shopped around too: ${D.models.length} models in total, with ${D.models[1].n} as your runner-up.`:" You never needed another one.";
+ set("modelNote",`${topPct}% of every reply you got came from ${top.n}.${others}`);
+ const shown=D.models.slice(0,7);
+ $("models").innerHTML=shown.map(m=>{const p=m.calls/calls*100;return `<div class="mb"><span>${esc(m.n)}</span><span class="t"><i style="width:${Math.max(p,1).toFixed(1)}%"></i></span><span class="v">${p<1?"&lt;1":Math.round(p)}%</span></div>`}).join("");
+ set("modelFine",`Share of the ${fmt(calls)} model replies in your sessions, subagents included.`);
+}
+
+// tokens
+set("tokBig",short(allTok));
+set("tokNote",`${Math.round(tot.cr/allTok*100)}% of that was Claude re-reading cached context it had already seen. What it wrote back to you came to ${short(tot.out)} tokens, about ${fmt(Math.max(1,tot.out*.75/90000))} novels' worth of words.`);
+$("tokRow").innerHTML=stat(short(tot.out),"written")+stat(short(tot.cr),"cache reads")+stat(short(tot.cw),"cache writes");
+
+// receipt
+{
+ const unpriced=D.models.filter(m=>!m.p);
+ $("receipt").innerHTML=`<h3>CLAUDE CODE</h3><p class="c">Year-end statement · ${day(D.generated).toLocaleDateString("en-GB")}</p><p class="c">${esc(dm(D.first))} – ${esc(dm(D.last))} ${D.year} · ${plural(D.sessions,"session")}</p><hr>`+
+  D.models.map(m=>`<div class="ln"><span>${esc(m.n)}</span><span>${m.p?money(m.cost):"not priced"}</span></div><div class="ln sub"><span>${short(m.out)} out · ${short(m.cr)} cached</span><span>${plural(m.calls,"reply").replace("replys","replies")}</span></div>`).join("")+
+  `<hr><div class="ln"><span>Caching discount</span><span>−${money(saved)}</span></div><div class="ln sub"><span>what cache reads at input price would add</span><span></span></div><hr>`+
+  `<div class="ln tot"><span>TOTAL</span><span>${money(tot.cost)}</span></div><div class="ln"><span>Per active day</span><span>${money(tot.cost/D.activeDays)}</span></div><div class="ln"><span>Per prompt</span><span>${money(tot.cost/D.prompts)}</span></div><hr><p class="c">THANK YOU FOR SHIPPING</p><div class="bc"></div>`;
+ set("rcNote",`What ${fmt(calls)} replies would have cost at list API prices. Prompt caching kept roughly ${round$(Math.round(saved/100)*100)} off the bill.`+(unpriced.length?` ${unpriced.map(m=>m.n).join(", ")} had no known price and is left out.`:""));
+}
+
+// hours
+{
+ const max=Math.max(...D.hours),hot=h=>h===D.peakHour||(D.nightPct>=15&&h<4);
+ set("peakBig",D.peakLabel.replace("Midnight","12 AM").replace("Noon","12 PM"));
+ $("clock").innerHTML=D.hours.map((v,h)=>`<i class="${hot(h)?"hot":""}" style="height:${(v/max*100).toFixed(1)}%" title="${String(h).padStart(2,"0")}:00 · ${v} prompts"></i>`).join("");
+ const nxt=(D.peakHour+1)%24,hl=h=>h===0?"midnight":h===12?"noon":`${h%12}${h<12?" in the morning":h<18?" in the afternoon":" in the evening"}`;
+ set("hourNote",`${plural(D.hours[D.peakHour],"prompt")} landed between ${hl(D.peakHour).replace(/ in the.*/,"")} and ${hl(nxt)}, more than in any other hour. ${D.nightPct}% of everything you asked came after midnight and before 4 AM. Your longest stretch was ${D.longestSession} hours of hands-on work${D.longestProj?` in ${D.longestProj}`:""} on ${dm(D.longestDate)}.`);
+}
+
+// tools
+{
+ set("toolBig",fmt(D.toolCalls));
+ const max=D.tools[0][1];
+ $("tools").innerHTML=D.tools.map(([n,v])=>`<span class="nm">${esc(n)}</span><span class="ct">${fmt(v)}</span><span class="bar"><i style="width:${(v/max*100).toFixed(1)}%"></i></span>`).join("");
+ set("toolNote",`It wrote about ${fmt(D.linesWritten)} lines across ${plural(D.filesTouched,"file")}${D.topCommand?`, and ${D.topCommand} was its favourite command`:""}. One session ran to ${plural(D.mostTurns,"reply").replace("replys","replies")}.`);
+}
+
+$("projects").innerHTML=D.projects.map(([n,v])=>`<li><span class="nm">${esc(n)}</span><span class="ct">${plural(v,"prompt")}</span></li>`).join("");
+
+// words
+{
+ if(D.topic.count){
+  set("topicHead",`“${D.topic.label},” ${fmt(D.topic.count)} times.`);
+  set("topicNote",`Counting ${D.topic.words.join(", ").replace(/, ([^,]*)$/," and $1")}. The rest of your vocabulary:`);
+ }else{set("topicHead","Your vocabulary.");set("topicNote","The words you typed most often, once the small ones are left out:")}
+ const w=D.words;
+ if(w.length){
+  const max=w[0][1],min=w[w.length-1][1];
+  $("words").innerHTML=[...w].sort((a,b)=>a[0].localeCompare(b[0])).map(([t,v])=>{const f=max===min?1:(v-min)/(max-min);return `<span class="${f<.15?"lo":""}" style="font-size:${(20+f*34).toFixed(0)}px">${esc(t)}</span>`}).join("");
+ }
+}
+
+// manners
+{
+ $("manners").innerHTML=stat(fmt(D.please),"pleases")+stat(fmt(D.thanks),"thank-yous")+stat(fmt(D.interrupts),"interruptions")+stat(fmt(D.sorry),"sorrys");
+ const ratio=D.interrupts?D.thanks/D.interrupts:0;
+ const r=!D.interrupts?"and never once interrupted Claude.":ratio>=1.5?`which is plenty of credit for the ${plural(D.interrupts,"time")} you cut Claude off.`:ratio>=.75?"about one thank-you per interruption. Fair.":`roughly one thank-you for every ${Math.max(2,Math.round(1/Math.max(ratio,.01)))} interruptions.`;
+ set("mannersNote",`${D.sorry?plural(D.sorry,"apology").replace("apologys","apologies"):"Zero apologies"} all year. You hit Esc on Claude ${plural(D.interrupts,"time")} and said thank you ${plural(D.thanks,"time")}, ${r}`);
+}
+
+// personality + summary
+set("pName",D.personality.name);set("pBlurb",D.personality.blurb+" Three things gave it away:");
+$("chips").innerHTML=D.personality.chips.map(([b,s])=>`<div class="chip"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+set("sumK",`${D.year}, in one card`);set("sumName",D.personality.name);
+const sumItems=[[top.n,"top model"],[fmt(D.prompts),"prompts"],[short(allTok),"tokens"],[round$(tot.cost),"at API prices"],[D.peakLabel,"peak hour"],[plural(D.streak,"day"),"best streak"]];
+$("sum").innerHTML=sumItems.map(([b,s])=>stat(b,s)).join("");
+$("copy").addEventListener("click",async()=>{
+ const txt=`My Claude Code ${D.year}, wrapped\nPersonality: ${D.personality.name}\n`+sumItems.map(([b,s])=>`${s}: ${b}`).join("\n")+(D.projects[0]?`\nTop project: ${D.projects[0][0]}`:"");
+ try{await navigator.clipboard.writeText(txt);set("copied","Copied. Paste it wherever you like.")}
+ catch(e){set("copied","Your browser blocked the clipboard. Select the card text to copy it.")}
+});
+
+// deck navigation
+const deck=$("deck"),slides=[...deck.children],N=slides.length;
+$("bars").innerHTML=slides.map(()=>"<i><b></b></i>").join("");
+const bars=[...$("bars").children];
+let cur=-1;
+const show=i=>{
+ if(i===cur)return;cur=i;
+ bars.forEach((b,j)=>b.classList.toggle("on",j<=i));
+ slides.forEach((s,j)=>s.classList.toggle("in",j===i));
+ set("cnt",`${i+1} / ${N}`);
+ $("prev").disabled=i===0;$("next").disabled=i===N-1;
+};
+const go=i=>{i=Math.max(0,Math.min(N-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)show(slides.indexOf(e.target))}),{root:deck,threshold:[.6]});
+slides.forEach(s=>io.observe(s));
+$("prev").addEventListener("click",()=>go(cur-1));
+$("next").addEventListener("click",()=>go(cur+1));
+addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();go(cur+1)}else if(e.key==="ArrowLeft"){e.preventDefault();go(cur-1)}});
+show(0);
+}
+</script>
+</body>
+</html>
